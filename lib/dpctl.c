@@ -903,6 +903,7 @@ struct dump_types {
     bool ovs;
     bool tc;
     bool dpdk;
+    bool doca;
     bool offloaded;
     bool non_offloaded;
     bool partially_offloaded;
@@ -914,6 +915,7 @@ enable_all_dump_types(struct dump_types *dump_types)
     dump_types->ovs = true;
     dump_types->tc = true;
     dump_types->dpdk = true;
+    dump_types->doca = true;
     dump_types->offloaded = true;
     dump_types->non_offloaded = true;
     dump_types->partially_offloaded = true;
@@ -941,6 +943,8 @@ populate_dump_types(char *types_list, struct dump_types *dump_types,
             dump_types->ovs = true;
         } else if (!strcmp(current_type, "tc")) {
             dump_types->tc = true;
+        } else if (!strcmp(current_type, "doca")) {
+            dump_types->doca = true;
         } else if (!strcmp(current_type, "dpdk")) {
             dump_types->dpdk = true;
         } else if (!strcmp(current_type, "offloaded")) {
@@ -967,6 +971,7 @@ determine_dpif_flow_dump_types(struct dump_types *dump_types,
     dpif_dump_types->ovs_flows = dump_types->ovs || dump_types->non_offloaded;
     dpif_dump_types->offloaded_flows = dump_types->tc || dump_types->offloaded
                                        || dump_types->non_offloaded
+                                       || dump_types->doca
                                        || dump_types->dpdk
                                        || dump_types->partially_offloaded;
 }
@@ -979,6 +984,9 @@ flow_passes_type_filter(const struct dpif_flow *f,
         return true;
     }
     if (dump_types->tc && !strcmp(f->attrs.dp_layer, "tc")) {
+        return true;
+    }
+    if (dump_types->doca && !strcmp(f->attrs.dp_layer, "doca")) {
         return true;
     }
     if (dump_types->dpdk && !strcmp(f->attrs.dp_layer, "dpdk")) {

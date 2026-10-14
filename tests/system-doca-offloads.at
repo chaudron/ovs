@@ -29,10 +29,8 @@ NS_CHECK_EXEC([at_ns0], [ping -q -c 3 -i 0.3 -W 2 10.1.1.2 \
 3 packets transmitted, 3 received, 0% packet loss, time 0ms
 ])
 
-# Once actual hardware offload is supported, type should be changed from 'ovs'
-# to 'doca,offloaded'.
 OVS_WAIT_UNTIL_EQUAL(
-  [ovs-appctl dpctl/dump-flows --names type=ovs \
+  [ovs-appctl dpctl/dump-flows --names type=doca,offloaded \
    | DUMP_DP_IP_CLEAN_SORTED], [dnl
 in_port(ovs-p0),eth(macs),eth_type(0x0800),ipv4(frag=no), packets:2, bytes:196, used:0.0s, actions:ovs-p1
 in_port(ovs-p1),eth(macs),eth_type(0x0800),ipv4(frag=no), packets:2, bytes:196, used:0.0s, actions:ovs-p0])
@@ -64,10 +62,8 @@ for NS in $(seq 0 5); do
     done
 done
 
-# Once actual hardware offload is supported, type should be changed from 'ovs'
-# to 'doca,offloaded'.
 OVS_WAIT_UNTIL_EQUAL(
-  [ovs-appctl dpctl/dump-flows --names type=ovs \
+  [ovs-appctl dpctl/dump-flows --names type=doca,offloaded \
    | DUMP_DP_IP_CLEAN_SORTED], [dnl
 in_port(ovs-p0),eth(macs),eth_type(0x0800),ipv4(frag=no), packets:2, bytes:196, used:0.0s, actions:ovs-p1
 in_port(ovs-p0),eth(macs),eth_type(0x0800),ipv4(frag=no), packets:2, bytes:196, used:0.0s, actions:ovs-p2
